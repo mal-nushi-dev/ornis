@@ -4,8 +4,8 @@
 
 * **Elevator Pitch:** A personal, read-only digital portfolio for showcasing local bird sightings around the Southend neighborhood. It serves as a practical sandbox for architectural practice while sharing a birdwatching hobby.
 * **Target Audience:** The creator and anyone interested in learning about the local neighborhood birds.
-* **In-Scope:** A responsive web application featuring an index page with an interactive gallery. Selecting a bird reveals specific details, including sighting coordinates, an integrated map, images, and audio playback.
-* **Out-of-Scope:** Any form of user login, public accounts, user-submitted data, or database write-access from the front end.
+* **In-Scope:** A responsive web application featuring an index page with an interactive gallery. Selecting a bird reveals specific details, including sighting coordinates, an integrated map, images, and one or more audio players.
+* **Out-of-Scope:** Any form of user login, public accounts, user-submitted data, admin UI, or database write-access from the front end.
 
 ---
 
@@ -14,19 +14,20 @@
 ### Core Pages
 
 * **Index Page:** A welcoming landing page containing introductory information and the core interactive gallery. The default sort order for birds in the gallery is most-recent to last (based on their latest sighting date).
-* **Bird Profile (Dedicated Page):** An expanded view triggered by selecting a bird from the gallery. It displays coordinates, a visual map (rendered exclusively on these individual pages to simplify mapping logic), images, and an audio player.
-* **Progressive Disclosure (UI Scaling):** To handle high volumes of data gracefully, if a specific bird has more than 3 recorded sightings, the profile page will initially display only the 3 most recent sighting dates and notes. All remaining sightings will be hidden behind an "Expand More" button to prevent visual clutter and reduce cognitive load.
+* **Bird Profile (Dedicated Page):** An expanded view triggered by selecting a bird from the gallery. It displays coordinates, a visual map plotting all sightings for that species (rendered exclusively on these individual pages to simplify mapping logic), images, and a list of available audio players.
+* **Progressive Disclosure (UI Scaling):** To handle high volumes of data gracefully, if a specific bird has more than 3 recorded sightings, the profile page will initially display only the 3 most recent sighting detail cards, including dates and notes. All remaining sighting detail cards will be hidden behind an "Expand More" button to prevent visual clutter and reduce cognitive load. The map will still receive all sighting coordinates for the species.
 
 ### Handling Missing Data (Empty States)
 
-* **Images:** If no photo is available, display a clear "No photo/video available" placeholder.
+* **Images:** If no photo is available, display a clear "No photo available" placeholder.
 * **Gallery Thumbnails (`artwork_url`):** The gallery thumbnails on the index/homepage will always be displayed as uniform squares (1:1 aspect ratio with 4 even sides). If the `artwork_url` is missing, a generic bird icon will be rendered inside the box.
-* **Audio:** If no audio is available, the player will render in a disabled (grayed-out) state. It will display a tooltip explaining the absence of audio upon interaction.
+* **Audio:** If no audio is available for a sighting or species, the audio area will render a disabled (grayed-out) placeholder. It will display a tooltip explaining the absence of audio upon interaction. If multiple audio clips are available, each clip will render as its own audio player.
 
 ### Gallery Usability
 
 * **Infinite Scroll (Lazy Loading):** The gallery will use an infinite scroll mechanism instead of classic pagination. Thumbnails will dynamically load as the user scrolls down the page.
-* **Search & Filter:** Users can filter the gallery via a dropdown menu for 'city', 'state', and 'country'. A search bar will also allow querying by the bird's common name or scientific name.
+* **Search & Filter:** Users can filter the gallery via dropdown menus for `city`, `state`, and `country`, using explicit location fields stored on each sighting. A search bar will also allow querying by the bird's common name or scientific name.
+* **Filtered Sort Behavior:** Without filters, birds will be sorted by the latest sighting date across all sightings. When location filters are active, birds will be sorted by the latest sighting date within the matching filtered sighting set.
 * **In-Place Updates:** Searching and filtering will dynamically update the gallery on the index/homepage without routing the user to a completely new page.
 * **Empty State:** If a search or filter yields no matching results, a clear empty state message (e.g., "No birds found") will be displayed in the gallery.
 
@@ -38,7 +39,7 @@
 
 ### Loading, Error & Accessibility States
 
-* **Loading & Errors:** The application will utilize consistent global error components and custom 404 handling. Loading states will feature thumbnail loading skeletons and buffering spinners inside the audio player.
+* **Loading & Errors:** The application will utilize consistent global error components and custom 404 handling. Loading states will feature thumbnail loading skeletons and buffering spinners inside audio players.
 * **Accessibility:** Proper accessibility (a11y) standards will be strictly applied throughout the UI (e.g., semantic HTML, ARIA attributes, proper contrast levels).
 
 ## Phase 3: Data Architecture
@@ -47,6 +48,7 @@
 
 * Data will be entered into the system via a semi-manual pipeline.
 * Sightings and media captured via Merlin will be exported, compressed, and manually uploaded to the Ornis architecture to ensure platform independence and stability.
+* Administrative data entry will happen outside the Ornis application through Supabase Dashboard, Supabase CLI, SQL scripts, or controlled local import scripts. Ornis itself will not include an admin login or admin UI.
 
 ### Storage & Database Infrastructure
 
@@ -69,6 +71,9 @@
   * `date_spotted`: Date/Time (NOT NULL)
   * `latitude`: Float (NOT NULL)
   * `longitude`: Float (NOT NULL)
+  * `city`: String (NOT NULL)
+  * `state`: String (NOT NULL)
+  * `country`: String (NOT NULL)
   * `location_description`: String
   * `notes`: String
   * `created_at`: Timestamp
@@ -93,17 +98,21 @@
 
 * **Foreign Key Constraints:** All relational links between tables (e.g., from a photo to a sighting) must implement `ON DELETE CASCADE`. If a sighting is removed, all associated media records will automatically be deleted to prevent orphaned data.
 
-* **Row Level Security (RLS):** The Supabase database will enforce strict RLS policies. The public role will be granted `SELECT` (read-only) access to enable gallery viewing. All write operations (`INSERT`, `UPDATE`, `DELETE`) will be strictly restricted to the authenticated admin role.
+* **Row Level Security (RLS):** The Supabase database will enforce strict RLS policies. The public `anon` role will be granted `SELECT` (read-only) access to enable gallery viewing. All write operations (`INSERT`, `UPDATE`, `DELETE`) will be restricted to administrative workflows outside the public application, such as Supabase Dashboard, Supabase CLI, SQL scripts, or server-side import scripts using privileged credentials that are never exposed to the browser.
 
-## Data Querying & Performance
+### Data Querying & Performance
 
-* **Database Views:** A gallery_summary_view will be created in Supabase. This virtual table will handle the complex SQL JOIN operations required to aggregate bird names, IDs, and a primary photo thumbnail, allowing the Next.js Index Page to query a flat structure for blazing-fast gallery rendering.
+* **Database Views:** A `gallery_summary_view` will be created in Supabase for the default gallery. This virtual table will handle the SQL JOIN and aggregation work required to expose one row per bird, including bird names, IDs, scientific plate artwork (`artwork_url`), and `latest_sighting_at`. The view will use `artwork_url` for homepage thumbnails rather than real sighting photos.
+* **View Security:** Supabase views must be configured so they do not accidentally bypass the underlying table security model. On supported Postgres versions, `gallery_summary_view` will be created with `security_invoker = true`; otherwise, access to the view must be explicitly restricted or moved into an unexposed schema.
+* **Filtered Gallery Query:** Search and location-filtered gallery requests will use a server-side Supabase query or `get_gallery_cards` SQL function that computes one row per matching bird, including a `latest_matching_sighting_at` value based on the active search/filter parameters. This avoids duplicate bird cards and keeps filtered sorting accurate when a species has sightings in multiple cities, states, or countries.
 
-* **Indexing Strategy:** To minimize database read times and support the frontend's static generation, explicit indexes will be placed on foreign keys heavily utilized in queries: `bird_id` in the Sightings table, and `sighting_id` in both the Sighting_Photos and Sighting_Audio tables.
+* **Indexing Strategy:** To minimize database read times and support the frontend's rendering strategy, explicit indexes will be placed on foreign keys heavily utilized in queries: `bird_id` in the Sightings table, and `sighting_id` in both the Sighting_Photos and Sighting_Audio tables. Additional indexes will be placed on `date_spotted`, `city`, `state`, and `country` to support sorting and location filtering.
+
+* **Gallery Data Strategy:** The gallery will use a hybrid ISR plus paginated query strategy to stay friendly to the free tiers of Supabase and Vercel. The index page shell and default first gallery page will be statically generated or ISR-cached from `gallery_summary_view`. Infinite scroll, search, and filters will fetch small paginated result sets from a Next.js Route Handler or Server Component query backed by the filtered gallery query. Responses should use cache headers or Next.js fetch caching where appropriate, with cursor-based or range-based pagination to avoid loading the full bird catalog for every visitor.
 
 * **Query Strategy (ELT Pattern):** For Dedicated Bird Profiles, Next.js Server Components will utilize Supabase's nested queries to fetch the bird, all its sightings, and all associated media in a single network request. The Server Component will then transform (flatten) this nested JSON structure into clean arrays (e.g., a single master array of map coordinates, a master array of photos) before passing the data to Client Components.
 
-## Entity-Relationship Diagram
+### Entity-Relationship Diagram
 
 ```mermaid
 erDiagram
@@ -126,6 +135,9 @@ erDiagram
         timestamp date_spotted "NOT NULL"
         float latitude "NOT NULL"
         float longitude "NOT NULL"
+        string city "NOT NULL"
+        string state "NOT NULL"
+        string country "NOT NULL"
         string location_description
         text notes
         timestamp created_at
@@ -171,6 +183,6 @@ erDiagram
 
 ### Performance & Rendering Strategy
 
-* **Rendering:** The application will heavily utilize Static Site Generation (SSG) or Incremental Static Regeneration (ISR).
+* **Rendering:** The application will use a hybrid rendering model: SSG/ISR for the index shell, the default first gallery page, and dedicated bird profile pages; cached paginated server queries for infinite scroll, search, and location filtering.
 * **ISR Revalidation:** Cache invalidation strategies will be employed (e.g., time-based revalidation or on-demand via Supabase webhooks) to ensure the gallery and profile pages stay updated when new sightings are added to the database.
-* **Objective:** Pages will be pre-built at deployment time to ensure blazing-fast load speeds, maximum SEO compatibility, and minimal database read operations on Supabase to stay well within free tier limits.
+* **Objective:** Cacheable pages and small paginated reads will keep load speeds fast, maintain strong SEO compatibility for dedicated bird profiles, and minimize Supabase egress, database reads, and Vercel Function usage to stay well within free tier limits.
