@@ -55,6 +55,13 @@
 * **Database Engine:** Supabase PostgreSQL. A relational database is chosen to maintain strict data integrity, schema enforcement, and efficient querying (e.g., filtering sightings by species).
 * **Media Storage:** Supabase Storage (Object Storage). All images and audio files will be heavily compressed before upload and stored here, keeping the database lightweight.
 
+### Media Delivery & Image Optimization
+
+* **Image Compression:** Source images will be compressed before upload to reduce Supabase Storage usage and origin egress.
+* **Next.js Image Optimization:** Frontend image rendering will use the Next.js `<Image>` component for gallery artwork and sighting photos. `next.config.ts` will define a narrow `images.remotePatterns` allowlist for the exact Supabase Storage project domain and bucket path so remote image optimization is available without allowing arbitrary external image URLs.
+* **Responsive Images:** Image components will provide stable dimensions through explicit `width`/`height` values when known, or through `fill` with fixed aspect-ratio containers and accurate `sizes` values. This keeps responsive image delivery efficient while preventing layout shift.
+* **Free-Tier Guardrails:** Manual compression remains required even with `<Image>` because Next.js optimization improves browser delivery but does not reduce the original file size stored in Supabase. Image optimization usage and Supabase Storage egress should be monitored against free-tier limits.
+
 ### Data Models
 
 * **Birds Table:** Stores taxonomic data and general species media.
@@ -185,4 +192,6 @@ erDiagram
 
 * **Rendering:** The application will use a hybrid rendering model: SSG/ISR for the index shell, the default first gallery page, and dedicated bird profile pages; cached paginated server queries for infinite scroll, search, and location filtering.
 * **ISR Revalidation:** Cache invalidation strategies will be employed (e.g., time-based revalidation or on-demand via Supabase webhooks) to ensure the gallery and profile pages stay updated when new sightings are added to the database.
+* **SEO & Dynamic Metadata:** Dedicated bird profile routes will use Next.js `generateMetadata` to produce dynamic titles, descriptions, canonical metadata, and Open Graph/social preview data from the bird's `common_name`, `scientific_name`, `description`, and `artwork_url`. If `artwork_url` is missing or unsuitable for sharing, a site-level fallback Open Graph image will be used.
+* **Metadata Data Fetching:** Bird profile metadata and page rendering should share the same cached server-side data access function where possible, so `generateMetadata` does not introduce duplicate Supabase reads for the same route.
 * **Objective:** Cacheable pages and small paginated reads will keep load speeds fast, maintain strong SEO compatibility for dedicated bird profiles, and minimize Supabase egress, database reads, and Vercel Function usage to stay well within free tier limits.
