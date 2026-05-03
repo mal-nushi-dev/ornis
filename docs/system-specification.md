@@ -68,8 +68,12 @@
   * `id`: UUID (Primary Key)
   * `common_name`: String
   * `scientific_name`: String (Unique, NOT NULL)
-  * `artwork_url`: String (Link to the scientific plate artwork used for the homepage gallery)
+  * `artwork_url`: String (Link to the artwork used for the homepage gallery)
   * `description`: Text
+  * `diet`: Text (What the bird eats, e.g. "Insects, berries, and seeds")
+  * `rarity`: Enum — `common`, `uncommon`, `rare`, `very_rare` (How difficult the species is to spot)
+  * `habitat`: Text (Where the bird typically lives, e.g. "Dense forest and woodland edges")
+  * `fun_fact`: String (One small, memorable label displayed on the profile, e.g. "Big Red Hat" or "State Bird")
   * `created_at`: Timestamp
 
 * **Sightings Table:** Stores individual event metadata.
@@ -109,7 +113,7 @@
 
 ### Data Querying & Performance
 
-* **Database Views:** A `gallery_summary_view` will be created in Supabase for the default gallery. This virtual table will handle the SQL JOIN and aggregation work required to expose one row per bird, including bird names, IDs, scientific plate artwork (`artwork_url`), and `latest_sighting_at`. The view will use `artwork_url` for homepage thumbnails rather than real sighting photos.
+* **Database Views:** A `gallery_summary_view` will be created in Supabase for the default gallery. This virtual table will handle the SQL JOIN and aggregation work required to expose one row per bird, including bird names, IDs, homepage artwork (`artwork_url`), and `latest_sighting_at`. The view will use `artwork_url` for homepage thumbnails rather than real sighting photos.
 * **View Security:** Supabase views must be configured so they do not accidentally bypass the underlying table security model. On supported Postgres versions, `gallery_summary_view` will be created with `security_invoker = true`; otherwise, access to the view must be explicitly restricted or moved into an unexposed schema.
 * **Filtered Gallery Query:** Search and location-filtered gallery requests will use a server-side Supabase query or `get_gallery_cards` SQL function that computes one row per matching bird. The filtered query will expose the same `latest_sighting_at` field used by `gallery_summary_view`, but its value will be calculated from the latest sighting within the active search/filter parameters. This keeps the frontend card contract consistent while avoiding duplicate bird cards and preserving accurate filtered sorting when a species has sightings in multiple cities, states, or countries.
 
@@ -133,6 +137,10 @@ erDiagram
         string scientific_name "UNIQUE, NOT NULL"
         string artwork_url
         text description
+        text diet
+        enum rarity "common|uncommon|rare|very_rare"
+        text habitat
+        string fun_fact
         timestamp created_at
     }
 
