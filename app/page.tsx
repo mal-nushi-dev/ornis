@@ -4,11 +4,7 @@ import { Footer } from "./components/footer";
 import { BirdCard } from "./components/bird-card";
 import { DataList, DataRow } from "./components/data-row";
 import { BirdFallbackIcon } from "./components/icons";
-import {
-  birds,
-  getGalleryCards,
-  getMostRecentSighting,
-} from "./lib/mock-data";
+import { birds, getGalleryCards, getMostRecentSighting } from "./lib/mock-data";
 import { formatDate, formatLocation, formatRarity } from "./lib/format";
 
 export default function Home() {
@@ -19,17 +15,17 @@ export default function Home() {
   const gallery = getGalleryCards();
 
   return (
-    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-[25px] px-5">
+    <div className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
       <Branding />
 
-      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-[79px]">
+      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-19.75">
         Most Recent
         <br />
         Capture
       </h2>
 
       <article className="flex flex-col gap-3">
-        <div className="relative aspect-[400/328] w-full overflow-hidden border border-sage bg-paper">
+        <div className="relative aspect-400/328 w-full overflow-hidden border border-sage bg-paper">
           {heroPhoto ? (
             <Image
               src={heroPhoto}
@@ -45,13 +41,13 @@ export default function Home() {
             </div>
           )}
         </div>
-        <p className="font-fraunces text-xs italic font-bold leading-[15px] text-olive">
+        <p className="font-fraunces text-xs italic font-bold leading-3.75 text-olive">
           <em>{featured.scientific_name}</em>
         </p>
-        <h3 className="font-fraunces text-5xl font-normal leading-tight text-forest md:text-[64px] md:leading-[79px]">
+        <h3 className="font-fraunces text-5xl font-normal leading-tight text-forest md:text-[64px] md:leading-19.75">
           {featured.common_name}
         </h3>
-        <p className="font-sora text-xs leading-[18px] text-olive [text-wrap:pretty]">
+        <p className="font-sora text-xs leading-4.5 text-olive text-pretty">
           {featured.description}
         </p>
 
@@ -64,19 +60,19 @@ export default function Home() {
               </time>
             }
           />
-          <DataRow label="Location Captured" value={formatLocation(heroSighting)} />
+          <DataRow
+            label="Location Captured"
+            value={formatLocation(heroSighting)}
+          />
           <DataRow label="Rarity" value={formatRarity(featured.rarity)} />
         </DataList>
       </article>
 
-      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-[79px]">
+      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-19.75">
         All Captures
       </h2>
 
-      <section
-        className="flex flex-col gap-[10px]"
-        aria-label="All captures"
-      >
+      <section className="flex flex-col gap-2.5" aria-label="All captures">
         {gallery.map(({ bird }) => {
           const sighting = getMostRecentSighting(bird);
           return <BirdCard key={bird.id} bird={bird} sighting={sighting} />;

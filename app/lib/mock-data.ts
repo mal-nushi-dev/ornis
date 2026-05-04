@@ -30,7 +30,8 @@ export const birds: Bird[] = [
           {
             id: "p1",
             image_url: "/assets/blue-jay-hero.png",
-            alt_text: "Photograph of a Blue Jay perched on a branch at Freedom Park",
+            alt_text:
+              "Photograph of a Blue Jay perched on a branch at Freedom Park",
           },
         ],
         audio: [
@@ -177,7 +178,8 @@ export const birds: Bird[] = [
           {
             id: "p6",
             image_url: "/assets/yellow-crowned-night-heron.png",
-            alt_text: "Photograph of a Yellow-crowned Night Heron at the wetlands",
+            alt_text:
+              "Photograph of a Yellow-crowned Night Heron at the wetlands",
           },
         ],
         audio: [],
