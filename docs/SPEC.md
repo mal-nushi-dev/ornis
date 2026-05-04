@@ -1,5 +1,7 @@
 # Ornis: Project Specification
 
+> **Note on UI/UX:** This document covers product scope, functional requirements, and data architecture. For all visual styling, typography, component states, and layout rules, refer strictly to the `DESIGN.md` file.
+
 ## Phase 1: Product Vision & Scope
 
 * **Elevator Pitch:** A personal, read-only digital portfolio for showcasing local bird sightings around the Southend neighborhood. It serves as a practical sandbox for architectural practice while sharing a birdwatching hobby.
@@ -19,9 +21,9 @@
 
 ### Handling Missing Data (Empty States)
 
-* **Images:** If no photo is available, display a clear "No photo available" placeholder.
-* **Gallery Thumbnails (`artwork_url`):** The gallery thumbnails on the index/homepage will always be displayed as uniform squares (1:1 aspect ratio with 4 even sides). If the `artwork_url` is missing, a generic bird icon will be rendered inside the box.
-* **Audio:** If no audio is available for a sighting or species, the audio area will render a disabled (grayed-out) placeholder. It will display a tooltip explaining the absence of audio upon interaction. If multiple audio clips are available, each clip will render as its own audio player.
+* **Images:** If no photo is available, the system will provide a fallback empty state.
+* **Gallery Thumbnails (`artwork_url`):** If the `artwork_url` is missing, a generic fallback icon will be rendered for that species in the gallery.
+* **Audio:** If no audio is available for a sighting or species, the audio component will render in a disabled state and display a tooltip explaining the absence of audio upon interaction. If multiple audio clips are available, each clip will render as its own audio player.
 
 ### Gallery Usability
 
