@@ -1,65 +1,89 @@
 import Image from "next/image";
+import { Branding } from "./components/branding";
+import { Footer } from "./components/footer";
+import { BirdCard } from "./components/bird-card";
+import { DataList, DataRow } from "./components/data-row";
+import { BirdFallbackIcon } from "./components/icons";
+import {
+  birds,
+  getGalleryCards,
+  getMostRecentSighting,
+} from "./lib/mock-data";
+import { formatDate, formatLocation, formatRarity } from "./lib/format";
 
 export default function Home() {
+  const featured = birds[0];
+  const heroSighting = getMostRecentSighting(featured);
+  const heroPhoto = heroSighting.photos[0]?.image_url ?? featured.artwork_url;
+
+  const gallery = getGalleryCards();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-[25px] px-5">
+      <Branding />
+
+      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-[79px]">
+        Most Recent
+        <br />
+        Capture
+      </h2>
+
+      <article className="flex flex-col gap-3">
+        <div className="relative aspect-[400/328] w-full overflow-hidden border border-sage bg-paper">
+          {heroPhoto ? (
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src={heroPhoto}
+              alt={`Photograph of a ${featured.common_name}`}
+              fill
+              priority
+              sizes="(min-width: 440px) 400px, 100vw"
+              className="object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-sage">
+              <BirdFallbackIcon className="h-16 w-16" />
+            </div>
+          )}
         </div>
-      </main>
+        <p className="font-fraunces text-xs italic font-bold leading-[15px] text-olive">
+          <em>{featured.scientific_name}</em>
+        </p>
+        <h3 className="font-fraunces text-5xl font-normal leading-tight text-forest md:text-[64px] md:leading-[79px]">
+          {featured.common_name}
+        </h3>
+        <p className="font-sora text-xs leading-[18px] text-olive [text-wrap:pretty]">
+          {featured.description}
+        </p>
+
+        <DataList>
+          <DataRow
+            label="Date Captured"
+            value={
+              <time dateTime={heroSighting.date_spotted}>
+                {formatDate(heroSighting.date_spotted)}
+              </time>
+            }
+          />
+          <DataRow label="Location Captured" value={formatLocation(heroSighting)} />
+          <DataRow label="Rarity" value={formatRarity(featured.rarity)} />
+        </DataList>
+      </article>
+
+      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-[79px]">
+        All Captures
+      </h2>
+
+      <section
+        className="flex flex-col gap-[10px]"
+        aria-label="All captures"
+      >
+        {gallery.map(({ bird }) => {
+          const sighting = getMostRecentSighting(bird);
+          return <BirdCard key={bird.id} bird={bird} sighting={sighting} />;
+        })}
+      </section>
+
+      <Footer />
     </div>
   );
 }
