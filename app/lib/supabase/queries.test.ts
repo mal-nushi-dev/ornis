@@ -1,11 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const { unstableCacheMock } = vi.hoisted(() => ({
-  unstableCacheMock: vi.fn((fn: (...args: unknown[]) => unknown) => fn),
+  unstableCacheMock: vi.fn(
+    <T extends (...args: unknown[]) => unknown>(
+      fn: T,
+      ..._args: unknown[]
+    ) => fn,
+  ),
 }));
 
 vi.mock("next/cache", () => ({
-  unstable_cache: (...args: unknown[]) => unstableCacheMock(...args),
+  unstable_cache: <T extends (...args: unknown[]) => unknown>(
+    fn: T,
+    keys?: string[],
+    opts?: { revalidate?: number | false; tags?: string[] },
+  ) => unstableCacheMock(fn, keys, opts),
 }));
 
 export { unstableCacheMock };
