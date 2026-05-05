@@ -65,12 +65,12 @@ export default async function BirdProfilePage({
   const regionLabel = `${mostRecent.city}, ${mostRecent.state === "NC" ? "North Carolina" : mostRecent.state}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-[25px] px-5">
+    <main className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
       <Branding />
 
       <Link
         href="/"
-        className="inline-flex items-center gap-[6px] self-start font-sora text-xs font-bold text-olive transition-colors duration-200 hover:text-gold focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-cream"
+        className="inline-flex items-center gap-1.5 self-start text-xs font-bold text-olive transition-colors duration-200 hover:text-gold focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-cream"
         aria-label="Back to gallery"
       >
         <ChevronLeftIcon className="h-3 w-3" />
@@ -78,7 +78,7 @@ export default async function BirdProfilePage({
       </Link>
 
       <article className="flex flex-col gap-3">
-        <div className="relative aspect-[400/328] w-full overflow-hidden border border-sage bg-paper">
+        <div className="relative aspect-400/328 w-full overflow-hidden border border-sage bg-paper">
           {heroPhoto ? (
             <Image
               src={heroPhoto}
@@ -94,13 +94,13 @@ export default async function BirdProfilePage({
             </div>
           )}
         </div>
-        <p className="font-fraunces text-xs italic font-bold leading-[15px] text-olive">
+        <p className="font-fraunces text-xs font-bold leading-3.75 text-olive">
           <em>{bird.scientific_name}</em>
         </p>
-        <h2 className="font-fraunces text-5xl font-normal leading-tight text-forest md:text-[64px] md:leading-[79px]">
+        <h2 className="font-fraunces text-5xl font-normal leading-tight text-forest md:text-[64px] md:leading-19.75">
           {bird.common_name}
         </h2>
-        <p className="font-sora text-xs leading-[18px] text-olive [text-wrap:pretty]">
+        <p className="text-xs leading-4.5 text-olive text-pretty">
           {bird.description}
         </p>
       </article>
@@ -143,7 +143,7 @@ export default async function BirdProfilePage({
           Sightings
         </h3>
 
-        <div className="flex flex-col gap-[10px]">
+        <div className="flex flex-col gap-2.5">
           {visible.map((sighting) => (
             <SightingCard key={sighting.id} sighting={sighting} />
           ))}
@@ -153,6 +153,6 @@ export default async function BirdProfilePage({
       </section>
 
       <Footer />
-    </div>
+    </main>
   );
 }

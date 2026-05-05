@@ -1,7 +1,15 @@
 import type { SVGProps } from "react";
 
+/**
+ * Standard props for all icon components, extending standard SVG attributes.
+ * These icons are decorative by default and include `aria-hidden="true"`.
+ */
 type IconProps = SVGProps<SVGSVGElement>;
 
+/**
+ * A location pin icon used for marking sighting coordinates on maps
+ * and in gallery cards.
+ */
 export function MapPinIcon(props: IconProps) {
   return (
     <svg
@@ -18,6 +26,9 @@ export function MapPinIcon(props: IconProps) {
   );
 }
 
+/**
+ * A standard left-facing chevron used for "Back" navigation buttons.
+ */
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <svg
@@ -35,6 +46,9 @@ export function ChevronLeftIcon(props: IconProps) {
   );
 }
 
+/**
+ * A solid triangular play icon for the audio player component.
+ */
 export function PlayIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -43,6 +57,9 @@ export function PlayIcon(props: IconProps) {
   );
 }
 
+/**
+ * A solid two-bar pause icon for the audio player component.
+ */
 export function PauseIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -52,6 +69,12 @@ export function PauseIcon(props: IconProps) {
   );
 }
 
+/**
+ * A stylized eye/bird silhouette icon used as a fallback for missing
+ * species gallery artwork.
+ *
+ * Aligned with Phase 2 (Empty States) of SPEC.md.
+ */
 export function BirdFallbackIcon(props: IconProps) {
   return (
     <svg
@@ -69,6 +92,9 @@ export function BirdFallbackIcon(props: IconProps) {
   );
 }
 
+/**
+ * The official GitHub logo for social media linking.
+ */
 export function GitHubIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -77,6 +103,9 @@ export function GitHubIcon(props: IconProps) {
   );
 }
 
+/**
+ * The official LinkedIn logo for professional social media linking.
+ */
 export function LinkedInIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -85,6 +114,9 @@ export function LinkedInIcon(props: IconProps) {
   );
 }
 
+/**
+ * A stylized globe icon for personal website/portfolio linking.
+ */
 export function GlobeIcon(props: IconProps) {
   return (
     <svg

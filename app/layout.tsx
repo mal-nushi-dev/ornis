@@ -18,7 +18,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "Ornis — Mai Nushi",
+  title: "Ornis — Mal Nushi",
   description:
     "A personal field journal of bird sightings around the Southend neighborhood of Charlotte, NC.",
 };

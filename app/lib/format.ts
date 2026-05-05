@@ -9,7 +9,10 @@ export function formatDate(iso: string): string {
   });
 }
 
-export function formatLocation(sighting: { city: string; state: string }): string {
+export function formatLocation(sighting: {
+  city: string;
+  state: string;
+}): string {
   return `${sighting.city}, ${sighting.state}`;
 }
 
