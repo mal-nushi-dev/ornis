@@ -2,14 +2,14 @@ export type Rarity = "common" | "uncommon" | "rare" | "very_rare";
 
 export type SightingAudio = {
   id: string;
-  audio_url: string | null;
+  audio_url: string;
   vocalization_type: string | null;
   duration_seconds: number | null;
 };
 
 export type SightingPhoto = {
   id: string;
-  image_url: string | null;
+  image_url: string;
   alt_text: string;
   caption?: string;
 };
@@ -23,8 +23,8 @@ export type Sighting = {
   city: string;
   state: string;
   country: string;
-  location_description: string;
-  notes: string;
+  location_description: string | null;
+  notes: string | null;
   photos: SightingPhoto[];
   audio: SightingAudio[];
   /** Relative position on the stylized profile map, 0–1 in each axis. */
@@ -37,10 +37,10 @@ export type Bird = {
   common_name: string;
   scientific_name: string;
   artwork_url: string | null;
-  description: string;
-  diet: string;
-  rarity: Rarity;
-  habitat: string;
-  fun_fact: string;
+  description: string | null;
+  diet: string | null;
+  rarity: Rarity | null;
+  habitat: string | null;
+  fun_fact: string | null;
   sightings: Sighting[];
 };

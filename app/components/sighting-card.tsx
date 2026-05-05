@@ -43,7 +43,7 @@ export function SightingCard({ sighting }: { sighting: Sighting }) {
 
       <div className="flex h-12.25 items-center justify-between px-5 text-xs leading-3.75 text-olive">
         <time dateTime={sighting.date_spotted}>
-          {sighting.date_spotted}
+          {formatDate(sighting.date_spotted)}
           {sighting.time_spotted ? ` · ${sighting.time_spotted}` : ""}
         </time>
         <span className="inline-flex items-center gap-1.5">

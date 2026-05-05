@@ -1,7 +1,10 @@
 import type { Rarity } from "./types";
 
 export function formatDate(iso: string): string {
-  const date = new Date(iso + "T00:00:00");
+  // Date-only strings (YYYY-MM-DD) need a local noon anchor to avoid timezone
+  // offset flipping the display date; full ISO timestamps are parsed as-is.
+  const normalized = iso.length <= 10 ? `${iso}T12:00:00` : iso;
+  const date = new Date(normalized);
   return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -36,6 +39,7 @@ const RARITY_LABELS: Record<Rarity, string> = {
   very_rare: "Very Rare",
 };
 
-export function formatRarity(rarity: Rarity): string {
+export function formatRarity(rarity: Rarity | null): string {
+  if (!rarity) return "—";
   return RARITY_LABELS[rarity];
 }
