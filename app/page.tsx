@@ -10,7 +10,8 @@ import { formatDate, formatLocation, formatRarity } from "./lib/format";
 export default function Home() {
   const featured = birds[0];
   const heroSighting = getMostRecentSighting(featured);
-  const heroPhoto = heroSighting.photos[0]?.image_url ?? featured.artwork_url;
+  const heroPhoto =
+    heroSighting?.photos?.[0]?.image_url ?? featured.artwork_url;
 
   const gallery = getGalleryCards();
 
@@ -55,18 +56,24 @@ export default function Home() {
         </p>
 
         <DataList>
-          <DataRow
-            label="Date Captured"
-            value={
-              <time dateTime={heroSighting.date_spotted}>
-                {formatDate(heroSighting.date_spotted)}
-              </time>
-            }
-          />
-          <DataRow
-            label="Location Captured"
-            value={formatLocation(heroSighting)}
-          />
+          {heroSighting ? (
+            <>
+              <DataRow
+                label="Date Captured"
+                value={
+                  <time dateTime={heroSighting.date_spotted}>
+                    {formatDate(heroSighting.date_spotted)}
+                  </time>
+                }
+              />
+              <DataRow
+                label="Location Captured"
+                value={formatLocation(heroSighting)}
+              />
+            </>
+          ) : (
+            <DataRow label="Status" value="No sightings yet" />
+          )}
           <DataRow label="Rarity" value={formatRarity(featured.rarity)} />
         </DataList>
       </article>

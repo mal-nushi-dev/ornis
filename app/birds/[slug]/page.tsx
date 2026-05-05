@@ -72,8 +72,10 @@ export default async function BirdProfilePage({
 
   const mostRecent = getMostRecentSighting(bird);
   const firstCaptured = sightingsByDate[sightingsByDate.length - 1];
-  const heroPhoto = mostRecent.photos[0]?.image_url ?? bird.artwork_url;
-  const regionLabel = formatFullLocation(mostRecent);
+  const heroPhoto = mostRecent?.photos?.[0]?.image_url ?? bird.artwork_url;
+  const regionLabel = mostRecent
+    ? formatFullLocation(mostRecent)
+    : "No sightings recorded";
 
   return (
     <main className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
@@ -127,14 +129,16 @@ export default async function BirdProfilePage({
             }
           />
         ) : null}
-        <DataRow
-          label="Most Recent"
-          value={
-            <time dateTime={mostRecent.date_spotted}>
-              {formatDate(mostRecent.date_spotted)}
-            </time>
-          }
-        />
+        {mostRecent ? (
+          <DataRow
+            label="Most Recent"
+            value={
+              <time dateTime={mostRecent.date_spotted}>
+                {formatDate(mostRecent.date_spotted)}
+              </time>
+            }
+          />
+        ) : null}
         <DataRow label="Total Sightings" value={bird.sightings.length} />
         <DataRow label="Rarity" value={formatRarity(bird.rarity)} />
         <DataRow label="Habitat" value={bird.habitat} />
