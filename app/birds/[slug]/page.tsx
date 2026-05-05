@@ -14,7 +14,7 @@ import {
   getBirdBySlug,
   getMostRecentSighting,
 } from "../../lib/mock-data";
-import { formatDate, formatRarity } from "../../lib/format";
+import { formatDate, formatFullLocation, formatRarity } from "../../lib/format";
 
 const VISIBLE_SIGHTING_COUNT = 3;
 
@@ -24,6 +24,13 @@ export async function generateStaticParams(): Promise<RouteParams[]> {
   return birds.map((b) => ({ slug: b.slug }));
 }
 
+/**
+ * Generates dynamic SEO metadata for a specific bird species.
+ *
+ * Note: When migrating to Supabase, this function and the page component
+ * should share a cached data fetching utility to avoid duplicate database
+ * reads for the same request.
+ */
 export async function generateMetadata({
   params,
 }: {
@@ -44,6 +51,10 @@ export async function generateMetadata({
   };
 }
 
+/**
+ * Renders the dedicated profile page for a bird species.
+ * Includes taxonomic details, a sighting map, and historical capture logs.
+ */
 export default async function BirdProfilePage({
   params,
 }: {
@@ -62,7 +73,7 @@ export default async function BirdProfilePage({
   const mostRecent = getMostRecentSighting(bird);
   const firstCaptured = sightingsByDate[sightingsByDate.length - 1];
   const heroPhoto = mostRecent.photos[0]?.image_url ?? bird.artwork_url;
-  const regionLabel = `${mostRecent.city}, ${mostRecent.state === "NC" ? "North Carolina" : mostRecent.state}`;
+  const regionLabel = formatFullLocation(mostRecent);
 
   return (
     <main className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
