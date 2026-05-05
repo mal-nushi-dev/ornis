@@ -187,6 +187,37 @@ export const birds: Bird[] = [
       },
     ],
   },
+  {
+    id: "b3",
+    slug: "american-crow",
+    common_name: "American Crow",
+    scientific_name: "Corvus brachyrhynchos",
+    artwork_url:
+      "https://lyloqxjfcnmjcjuioyfq.supabase.co/storage/v1/object/public/bird-images/american-crow.webp",
+    description:
+      "The American Crow is a bold and highly adaptable North American bird known for its sleek, all-black plumage, powerful bill, and remarkable intelligence. Often found in large communal roosts, these birds are famous for their problem-solving abilities and capacity to recognize and even remember human faces. They play a vital role in their ecosystems by scavenging carrion and dispersing seeds, acting as nature's cleanup crew across forests, farmlands, and urban landscapes alike.",
+    diet: "Opportunistic omnivore",
+    rarity: "common",
+    habitat: "Mix of open ground for foraging & trees",
+    fun_fact: "American Crows never forget a face.",
+    sightings: [
+      {
+        id: "s7",
+        date_spotted: "2025-07-28",
+        time_spotted: "8:40 PM",
+        latitude: 35.217092,
+        longitude: -80.853528,
+        city: "Charlotte",
+        state: "NC",
+        country: "USA",
+        location_description: "My Southend apartment",
+        notes: "First sighting of the crow from my balcony.",
+        photos: [],
+        audio: [],
+        map_position: { x: 0.45, y: 0.55 },
+      },
+    ],
+  },
 ];
 
 export function getBirdBySlug(slug: string): Bird | undefined {
