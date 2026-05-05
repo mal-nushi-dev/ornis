@@ -14,11 +14,14 @@ export default function Home() {
 
   const gallery = getGalleryCards();
 
+  const sectionHeading =
+    "font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-19.75";
+
   return (
-    <div className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
+    <main className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
       <Branding />
 
-      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-19.75">
+      <h2 className={sectionHeading}>
         Most Recent
         <br />
         Capture
@@ -41,13 +44,13 @@ export default function Home() {
             </div>
           )}
         </div>
-        <p className="font-fraunces text-xs italic font-bold leading-3.75 text-olive">
+        <p className="font-fraunces text-xs font-bold leading-3.75 text-olive">
           <em>{featured.scientific_name}</em>
         </p>
         <h3 className="font-fraunces text-5xl font-normal leading-tight text-forest md:text-[64px] md:leading-19.75">
           {featured.common_name}
         </h3>
-        <p className="font-sora text-xs leading-4.5 text-olive text-pretty">
+        <p className="text-xs leading-4.5 text-olive text-pretty">
           {featured.description}
         </p>
 
@@ -68,18 +71,23 @@ export default function Home() {
         </DataList>
       </article>
 
-      <h2 className="font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-19.75">
-        All Captures
-      </h2>
+      <h2 className={sectionHeading}>All Captures</h2>
 
       <section className="flex flex-col gap-2.5" aria-label="All captures">
-        {gallery.map(({ bird }) => {
+        {gallery.map(({ bird }, index) => {
           const sighting = getMostRecentSighting(bird);
-          return <BirdCard key={bird.id} bird={bird} sighting={sighting} />;
+          return (
+            <BirdCard
+              key={bird.id}
+              bird={bird}
+              sighting={sighting}
+              priority={index < 2}
+            />
+          );
         })}
       </section>
 
       <Footer />
-    </div>
+    </main>
   );
 }

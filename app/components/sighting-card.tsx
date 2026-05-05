@@ -4,18 +4,23 @@ import { BirdFallbackIcon, MapPinIcon } from "./icons";
 import { formatDate, formatLocation } from "../lib/format";
 import type { Sighting } from "../lib/types";
 
+/**
+ * Renders a detailed information card for a specific bird sighting.
+ * Includes photographic evidence (if available), date/time metadata,
+ * field notes, and audio vocalization recordings.
+ */
 export function SightingCard({ sighting }: { sighting: Sighting }) {
-  const headlinePhoto = sighting.photos[0];
+  const headlinePhoto = sighting.photos?.[0];
   const photoUrl = headlinePhoto?.image_url;
 
   return (
     <article className="flex flex-col bg-paper">
-      <header className="flex items-center justify-between bg-forest px-5 py-[10px] font-sora text-[11px] text-white">
+      <header className="flex items-center justify-between bg-forest px-5 py-2.5 text-[11px] text-white">
         <span className="font-fraunces text-sm font-bold tracking-[0.01em]">
           {formatDate(sighting.date_spotted)}
         </span>
-        <span className="inline-flex items-center gap-[5px] text-[10px] opacity-85">
-          <MapPinIcon className="h-[9px] w-[9px]" />
+        <span className="inline-flex items-center gap-1.25 text-[10px] opacity-85">
+          <MapPinIcon className="h-2.25 w-2.25" />
           {sighting.location_description}
         </span>
       </header>
@@ -36,28 +41,28 @@ export function SightingCard({ sighting }: { sighting: Sighting }) {
         )}
       </div>
 
-      <div className="flex h-[49px] items-center justify-between px-5 font-sora text-xs leading-[15px] text-olive">
+      <div className="flex h-12.25 items-center justify-between px-5 text-xs leading-3.75 text-olive">
         <time dateTime={sighting.date_spotted}>
           {sighting.date_spotted}
           {sighting.time_spotted ? ` · ${sighting.time_spotted}` : ""}
         </time>
-        <span className="inline-flex items-center gap-[6px]">
-          <MapPinIcon className="h-[10px] w-[10px]" />
+        <span className="inline-flex items-center gap-1.5">
+          <MapPinIcon className="h-2.5 w-2.5" />
           {formatLocation(sighting)}
         </span>
       </div>
 
-      <div className="border-t border-sage px-5 pb-4 pt-[14px]">
-        <div className="mb-[6px] font-sora text-[10px] font-bold uppercase tracking-[0.06em] text-olive">
+      <div className="border-t border-sage px-5 pb-4 pt-3.5">
+        <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-olive">
           Field Notes
         </div>
-        <p className="font-sora text-xs leading-[18px] text-olive [text-wrap:pretty]">
+        <p className="text-xs leading-4.5 text-olive text-pretty">
           {sighting.notes}
         </p>
       </div>
 
       <div className="flex flex-col gap-2 px-5 pb-4">
-        <span className="font-sora text-[11px] font-bold uppercase tracking-[0.05em] text-olive">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-olive">
           Vocalizations
         </span>
         {sighting.audio.length === 0 ? (
@@ -77,8 +82,11 @@ export function SightingCard({ sighting }: { sighting: Sighting }) {
           ))
         )}
         {sighting.audio.length > 0 && sighting.audio[0].vocalization_type ? (
-          <span className="font-sora text-[10px] leading-[13px] text-olive">
-            {sighting.audio.map((c) => c.vocalization_type).filter(Boolean).join(" · ")}
+          <span className="text-[10px] leading-3.25 text-olive">
+            {sighting.audio
+              .map((c) => c.vocalization_type)
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         ) : null}
       </div>
