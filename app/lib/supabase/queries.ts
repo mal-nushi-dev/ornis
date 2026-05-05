@@ -76,6 +76,11 @@ function transformAudio(raw: RawAudio): SightingAudio {
 }
 
 function transformSighting(raw: RawSighting): Sighting {
+  // Simple linear projection for the stylized map placeholder (Phase 1-3).
+  // Charlotte bounding box: Lat [35.1, 35.4], Long [-81.0, -80.7]
+  const x = (raw.longitude - -81.0) / 0.3;
+  const y = (35.4 - raw.latitude) / 0.3;
+
   return {
     id: raw.id,
     date_spotted: raw.date_spotted,
@@ -88,6 +93,10 @@ function transformSighting(raw: RawSighting): Sighting {
     notes: raw.notes,
     photos: raw.sighting_photos.map(transformPhoto),
     audio: raw.sighting_audio.map(transformAudio),
+    map_position: {
+      x: Math.max(0, Math.min(1, x)),
+      y: Math.max(0, Math.min(1, y)),
+    },
   };
 }
 

@@ -1,11 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const { unstableCacheMock } = vi.hoisted(() => ({
-  unstableCacheMock: vi.fn((fn: (...args: unknown[]) => unknown) => fn),
+  unstableCacheMock: vi.fn(
+    (fn: unknown, ..._args: unknown[]) => fn,
+  ),
 }));
 
 vi.mock("next/cache", () => ({
-  unstable_cache: (...args: unknown[]) => unstableCacheMock(...args),
+  unstable_cache: (fn: unknown, keys?: string[], opts?: unknown) =>
+    unstableCacheMock(fn, keys, opts),
 }));
 
 export { unstableCacheMock };
@@ -94,6 +97,11 @@ describe("transformBird", () => {
 
     expect(bird.sightings[0].id).toBe("new");
     expect(bird.sightings[1].id).toBe("old");
+
+    // Verify map_position projection
+    expect(bird.sightings[0].map_position).toBeDefined();
+    expect(bird.sightings[0].map_position?.x).toBeGreaterThanOrEqual(0);
+    expect(bird.sightings[0].map_position?.x).toBeLessThanOrEqual(1);
   });
 
   it("maps nullable rarity to null", () => {
