@@ -111,11 +111,16 @@ export function transformBird(raw: RawBird): Bird {
   };
 }
 
+let _supabase: ReturnType<typeof createClient<Database>> | null = null;
+
 function getClient() {
-  return createClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  );
+  if (!_supabase) {
+    _supabase = createClient<Database>(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    );
+  }
+  return _supabase;
 }
 
 // --- All birds (gallery feed) ---
@@ -137,36 +142,35 @@ const _fetchBirds = unstable_cache(
 
 export const getBirds = cache(async (): Promise<Bird[]> => {
   const data = await _fetchBirds();
-  return data
-    .map(transformBird)
-    .sort((a, b) => {
-      const latestA = a.sightings[0]?.date_spotted ?? "";
-      const latestB = b.sightings[0]?.date_spotted ?? "";
-      return latestB.localeCompare(latestA);
-    });
+  return data.map(transformBird).sort((a, b) => {
+    const latestA = a.sightings[0]?.date_spotted ?? "";
+    const latestB = b.sightings[0]?.date_spotted ?? "";
+    return latestB.localeCompare(latestA);
+  });
 });
 
 // --- Single bird by slug ---
 
-const _fetchBirdBySlug = unstable_cache(
-  async (slug: string) => {
-    const supabase = getClient();
-    const { data, error } = await supabase
-      .from("birds")
-      .select(BIRD_SELECT)
-      .eq("slug", slug)
-      .single();
+const _fetchBirdBySlug = (slug: string) =>
+  unstable_cache(
+    async () => {
+      const supabase = getClient();
+      const { data, error } = await supabase
+        .from("birds")
+        .select(BIRD_SELECT)
+        .eq("slug", slug)
+        .single();
 
-    if (error) {
-      if (error.code === "PGRST116") return null;
-      console.error("[ornis:getBirdBySlug]", error);
-      throw error;
-    }
-    return data as unknown as RawBird;
-  },
-  ["bird-by-slug"],
-  { revalidate: 60, tags: ["birds"] },
-);
+      if (error) {
+        if (error.code === "PGRST116") return null;
+        console.error("[ornis:getBirdBySlug]", error);
+        throw error;
+      }
+      return data as unknown as RawBird;
+    },
+    ["bird-by-slug", slug],
+    { revalidate: 60, tags: ["birds"] },
+  )();
 
 export const getBirdBySlug = cache(
   async (slug: string): Promise<Bird | null> => {

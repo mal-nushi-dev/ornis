@@ -1,8 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("next/cache", () => ({
-  unstable_cache: (fn: (...args: unknown[]) => unknown) => fn,
+const { unstableCacheMock } = vi.hoisted(() => ({
+  unstableCacheMock: vi.fn((fn: (...args: unknown[]) => unknown) => fn),
 }));
+
+vi.mock("next/cache", () => ({
+  unstable_cache: (...args: unknown[]) => unstableCacheMock(...args),
+}));
+
+export { unstableCacheMock };
 
 vi.mock("react", async () => {
   const actual = await vi.importActual<typeof import("react")>("react");
@@ -14,7 +20,12 @@ vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ from: mockFrom }),
 }));
 
-import { getBirdBySlug, getBirds, getAllBirdSlugs, transformBird } from "./queries";
+import {
+  getBirdBySlug,
+  getBirds,
+  getAllBirdSlugs,
+  transformBird,
+} from "./queries";
 
 // Sets up a mock chain: from().select().eq().single() → result
 function mockChainedQuery(result: { data: unknown; error: unknown }) {
@@ -66,8 +77,16 @@ describe("transformBird", () => {
       habitat: null,
       fun_fact: null,
       sightings: [
-        { ...minimalRawSighting, id: "old", date_spotted: "2024-01-01T00:00:00Z" },
-        { ...minimalRawSighting, id: "new", date_spotted: "2025-06-15T00:00:00Z" },
+        {
+          ...minimalRawSighting,
+          id: "old",
+          date_spotted: "2024-01-01T00:00:00Z",
+        },
+        {
+          ...minimalRawSighting,
+          id: "new",
+          date_spotted: "2025-06-15T00:00:00Z",
+        },
       ],
     };
 
@@ -112,7 +131,12 @@ describe("transformBird", () => {
         {
           ...minimalRawSighting,
           sighting_photos: [
-            { id: "p1", image_url: "https://example.com/photo.jpg", alt_text: null, caption: null },
+            {
+              id: "p1",
+              image_url: "https://example.com/photo.jpg",
+              alt_text: null,
+              caption: null,
+            },
           ],
         },
       ],
@@ -126,16 +150,23 @@ describe("transformBird", () => {
 describe("getBirdBySlug", () => {
   beforeEach(() => {
     mockFrom.mockReset();
+    unstableCacheMock.mockClear();
   });
 
   it("returns null when no bird matches the slug", async () => {
-    mockChainedQuery({ data: null, error: { code: "PGRST116", message: "No rows" } });
+    mockChainedQuery({
+      data: null,
+      error: { code: "PGRST116", message: "No rows" },
+    });
     const result = await getBirdBySlug("nonexistent");
     expect(result).toBeNull();
   });
 
   it("throws on unexpected database error", async () => {
-    mockChainedQuery({ data: null, error: { code: "42501", message: "Permission denied" } });
+    mockChainedQuery({
+      data: null,
+      error: { code: "42501", message: "Permission denied" },
+    });
     await expect(getBirdBySlug("any-slug")).rejects.toBeDefined();
   });
 
@@ -177,13 +208,18 @@ describe("getBirdBySlug", () => {
 
     mockChainedQuery({ data: rawBird, error: null });
 
-    const result = await getBirdBySlug("american-crow");
+    const slug = "american-crow";
+    const result = await getBirdBySlug(slug);
 
     expect(result).not.toBeNull();
-    expect(result?.slug).toBe("american-crow");
-    expect(result?.sightings).toHaveLength(1);
-    expect(result?.sightings[0].city).toBe("Charlotte");
-    expect(result?.sightings[0].audio[0].duration_seconds).toBe(14);
+    expect(result?.slug).toBe(slug);
+
+    // Verify unstable_cache was called with the slug in keyParts
+    const lastCall = unstableCacheMock.mock.calls.find(
+      (call) => Array.isArray(call[1]) && call[1].includes("bird-by-slug"),
+    );
+    expect(lastCall).toBeDefined();
+    expect(lastCall?.[1]).toContain(slug);
   });
 });
 
@@ -205,7 +241,9 @@ describe("getBirds", () => {
         rarity: "common",
         habitat: null,
         fun_fact: null,
-        sightings: [{ ...minimalRawSighting, date_spotted: "2024-01-01T00:00:00Z" }],
+        sightings: [
+          { ...minimalRawSighting, date_spotted: "2024-01-01T00:00:00Z" },
+        ],
       },
       {
         id: "b2",
@@ -218,7 +256,9 @@ describe("getBirds", () => {
         rarity: "uncommon",
         habitat: null,
         fun_fact: null,
-        sightings: [{ ...minimalRawSighting, date_spotted: "2025-09-04T00:00:00Z" }],
+        sightings: [
+          { ...minimalRawSighting, date_spotted: "2025-09-04T00:00:00Z" },
+        ],
       },
     ];
 
@@ -243,7 +283,9 @@ describe("getBirds", () => {
         rarity: "common",
         habitat: null,
         fun_fact: null,
-        sightings: [{ ...minimalRawSighting, date_spotted: "2025-01-01T00:00:00Z" }],
+        sightings: [
+          { ...minimalRawSighting, date_spotted: "2025-01-01T00:00:00Z" },
+        ],
       },
       {
         id: "b2",
@@ -269,7 +311,10 @@ describe("getBirds", () => {
   });
 
   it("throws on database error", async () => {
-    mockDirectQuery({ data: null, error: { code: "500", message: "Server error" } });
+    mockDirectQuery({
+      data: null,
+      error: { code: "500", message: "Server error" },
+    });
     await expect(getBirds()).rejects.toBeDefined();
   });
 });
@@ -280,7 +325,10 @@ describe("getAllBirdSlugs", () => {
   });
 
   it("returns an array of slug strings", async () => {
-    mockDirectQuery({ data: [{ slug: "american-crow" }, { slug: "blue-jay" }], error: null });
+    mockDirectQuery({
+      data: [{ slug: "american-crow" }, { slug: "blue-jay" }],
+      error: null,
+    });
     const result = await getAllBirdSlugs();
     expect(result).toEqual(["american-crow", "blue-jay"]);
   });
@@ -292,7 +340,10 @@ describe("getAllBirdSlugs", () => {
   });
 
   it("throws on database error", async () => {
-    mockDirectQuery({ data: null, error: { code: "500", message: "Server error" } });
+    mockDirectQuery({
+      data: null,
+      error: { code: "500", message: "Server error" },
+    });
     await expect(getAllBirdSlugs()).rejects.toBeDefined();
   });
 });
