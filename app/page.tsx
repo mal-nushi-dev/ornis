@@ -4,19 +4,30 @@ import { Footer } from "./components/footer";
 import { BirdCard } from "./components/bird-card";
 import { DataList, DataRow } from "./components/data-row";
 import { BirdFallbackIcon } from "./components/icons";
-import { birds, getGalleryCards, getMostRecentSighting } from "./lib/mock-data";
+import { getBirds } from "./lib/supabase/queries";
+import { getMostRecentSighting } from "./lib/sightings";
 import { formatDate, formatLocation, formatRarity } from "./lib/format";
 
-export default function Home() {
+export default async function Home() {
+  const birds = await getBirds();
   const featured = birds[0];
-  const heroSighting = getMostRecentSighting(featured);
-  const heroPhoto =
-    heroSighting?.photos?.[0]?.image_url ?? featured.artwork_url;
-
-  const gallery = getGalleryCards();
 
   const sectionHeading =
     "font-fraunces text-5xl font-bold leading-tight text-forest md:text-[64px] md:leading-19.75";
+
+  if (!featured) {
+    return (
+      <main className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
+        <Branding />
+        <h2 className={sectionHeading}>No captures yet</h2>
+        <Footer />
+      </main>
+    );
+  }
+
+  const heroSighting = getMostRecentSighting(featured);
+  const heroPhoto =
+    heroSighting?.photos?.[0]?.image_url ?? featured.artwork_url;
 
   return (
     <main className="mx-auto flex w-full max-w-110 flex-col gap-6.25 px-5">
@@ -81,7 +92,7 @@ export default function Home() {
       <h2 className={sectionHeading}>All Captures</h2>
 
       <section className="flex flex-col gap-2.5" aria-label="All captures">
-        {gallery.map(({ bird }, index) => {
+        {birds.map((bird, index) => {
           const sighting = getMostRecentSighting(bird);
           return (
             <BirdCard

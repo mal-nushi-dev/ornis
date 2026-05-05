@@ -9,35 +9,28 @@ import { ExpandSightings } from "../../components/expand-sightings";
 import { BirdFallbackIcon, ChevronLeftIcon } from "../../components/icons";
 import { SightingCard } from "../../components/sighting-card";
 import { SightingMap } from "../../components/sighting-map";
-import {
-  birds,
-  getBirdBySlug,
-  getMostRecentSighting,
-} from "../../lib/mock-data";
+import { getBirdBySlug, getAllBirdSlugs } from "../../lib/supabase/queries";
+import { getMostRecentSighting } from "../../lib/sightings";
 import { formatDate, formatFullLocation, formatRarity } from "../../lib/format";
+
+export const dynamicParams = true;
 
 const VISIBLE_SIGHTING_COUNT = 3;
 
 type RouteParams = { slug: string };
 
 export async function generateStaticParams(): Promise<RouteParams[]> {
-  return birds.map((b) => ({ slug: b.slug }));
+  const slugs = await getAllBirdSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
-/**
- * Generates dynamic SEO metadata for a specific bird species.
- *
- * Note: When migrating to Supabase, this function and the page component
- * should share a cached data fetching utility to avoid duplicate database
- * reads for the same request.
- */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<RouteParams>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const bird = getBirdBySlug(slug);
+  const bird = await getBirdBySlug(slug);
   if (!bird) return { title: "Bird not found — Ornis" };
 
   return {
@@ -45,23 +38,19 @@ export async function generateMetadata({
     description: bird.description,
     openGraph: {
       title: `${bird.common_name} — Ornis`,
-      description: bird.description,
+      description: bird.description ?? undefined,
       images: bird.artwork_url ? [{ url: bird.artwork_url }] : undefined,
     },
   };
 }
 
-/**
- * Renders the dedicated profile page for a bird species.
- * Includes taxonomic details, a sighting map, and historical capture logs.
- */
 export default async function BirdProfilePage({
   params,
 }: {
   params: Promise<RouteParams>;
 }) {
   const { slug } = await params;
-  const bird = getBirdBySlug(slug);
+  const bird = await getBirdBySlug(slug);
   if (!bird) notFound();
 
   const sightingsByDate = [...bird.sightings].sort((a, b) =>
