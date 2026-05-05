@@ -5,10 +5,15 @@ export function formatDate(iso: string): string {
   // offset flipping the display date; full ISO timestamps are parsed as-is.
   const normalized = iso.length <= 10 ? `${iso}T12:00:00` : iso;
   const date = new Date(normalized);
+
+  // We force America/New_York (Eastern Time) because Ornis is a local portfolio
+  // centered on Charlotte, NC. This ensures sightings like "July 28, 8:40 PM"
+  // (which is July 29 UTC) render consistently as "July 28" across all environments.
   return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "America/New_York",
   });
 }
 
